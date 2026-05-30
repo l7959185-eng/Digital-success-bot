@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Success - Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --danger: #ff4757;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f1f2f6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .container { padding: 20px; max-width: 1200px; margin: auto; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--card-dark);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .stat-card i { font-size: 24px; color: var(--primary); margin-bottom: 10px; }
+        .stat-card h3 { margin: 5px 0; font-size: 22px; }
+        .stat-card p { margin: 0; font-size: 12px; color: #94a3b8; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--card-dark);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .tab.active { background: var(--primary); color: #000; }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* Search & Table */
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .data-list { display: flex; flex-direction: column; gap: 10px; }
+        .data-item {
+            background: var(--card-dark);
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary);
+        }
+        .data-item h4 { margin: 0 0 5px 0; color: var(--primary); }
+        .data-item p { margin: 2px 0; font-size: 13px; color: #cbd5e1; }
+
+        .actions { margin-top: 10px; display: flex; gap: 10px; }
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); }
+
+        /* Notice Box */
+        .notice-editor {
+            background: var(--card-dark);
+            padding: 20px;
+            border-radius: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        /* Overlay for Password */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); z-index: 10000;
+            display: flex; justify-content: center; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- এডমিন সিকিউরিটি -->
+    <div id="login-overlay">
+        <div style="text-align: center; background: var(--card-dark); padding: 40px; border-radius: 30px; width: 80%;">
+            <h2>Admin Access</h2>
+            <input type="password" id="admin-pass" placeholder="Enter Admin Key" style="width: 100%; padding: 15px; border-radius: 10px; border: none; margin-bottom: 20px;">
+            <button onclick="checkAdmin()" class="btn btn-success" style="width: 100%; padding: 15px;">UNLOCK PANEL</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1 style="margin: 0; font-size: 20px; letter-spacing: 2px;">COMMAND CENTER 🛠️</h1>
+        <p style="margin: 5px 0 0; font-size: 10px; color: var(--primary);">DIGITAL SUCCESS BOT MANAGEMENT</p>
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card"><i class="fa fa-users"></i><h3 id="stat-users">0</h3><p>Total Users</p></div>
+            <div class="stat-card"><i class="fa fa-wallet"></i><h3 id="stat-balance">0</h3><p>System Bal</p></div>
+            <div class="stat-card"><i class="fa fa-clock"></i><h3 id="stat-pending">0</h3><p>Pending Reqs</p></div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(0)">USERS</div>
+            <div class="tab" onclick="switchTab(1)">WITHDRAW</div>
+            <div class="tab" onclick="switchTab(2)">SETTINGS</div>
+        </div>
+
+        <!-- Panel 1: User Management -->
+        <div class="panel active">
+            <input type="text" class="search-box" id="userSearch" placeholder="Search by phone number..." onkeyup="searchUser()">
+            <div id="userList" class="data-list">
+                <!-- User items will load here -->
+            </div>
+        </div>
+
+        <!-- Panel 2: Withdraw Management -->
+        <div class="panel">
+            <div id="reqList" class="data-list">
+                <!-- Withdraw requests will load here -->
+            </div>
+        </div>
+
+        <!-- Panel 3: Settings -->
+        <div class="panel">
+            <div class="notice-editor">
+                <h3>📢 Update Global Notice</h3>
+                <textarea id="global-notice" placeholder="ইউজারদের জন্য কোনো বিশেষ বার্তা লিখুন..."></textarea>
+                <button onclick="saveNotice()" class="btn btn-success" style="margin-top: 10px; width: 100%;">BROADCAST NOTICE</button>
+            </div>
+            <br>
+            <div class="notice-editor" style="border: 1px solid var(--danger);">
+                <h3 style="color: var(--danger);">🛑 System Control</h3>
+                <button onclick="resetSystem()" class="btn btn-danger" style="width: 100%;">RESET ALL SYSTEM DATA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // সিকিউরিটি কী (আপনি এটি পরিবর্তন করতে পারেন)
+        const ADMIN_KEY = "admin786";
+
+        function checkAdmin() {
+            const pass = document.getElementById('admin-pass').value;
+            if(pass === ADMIN_KEY) {
+                document.getElementById('login-overlay').style.display = 'none';
+                loadAllData();
+            } else {
+                alert("Wrong Admin Key!");
+            }
+        }
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const panels = document.querySelectorAll('.panel');
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.remove('active'));
+            tabs[index].classList.add('active');
+            panels[index].classList.add('active');
+            loadAllData();
+        }
+
+        function loadAllData() {
+            const users = JSON.parse(localStorage.getItem('users') || "[]");
+            const reqs = JSON.parse(localStorage.getItem('withdraw_reqs') || "[]");
+            
+            // Update Stats
+            document.getElementById('stat-users').innerText = users.length;
+            document.getElementById('stat-balance').innerText = users.reduce((a, b) => a + b.balance, 0).toFixed(0);
+            document.getElementById('stat-pending').innerText = reqs.filter(r => r.status === 'pending').length;
+
+            // Load Users
+            const userList = document.getElementById('userList');
+            userList.innerHTML = users.map(u => `
+                <div class="data-item">
+                    <h4>User: ${u.phone}</h4>
+                    <p>Balance: <b>${u.balance.toFixed(2)} TK</b></p>
+                    <p>Password: ${u.pass}</p>
+                    <div class="actions">
+                        <button onclick="editBal('${u.phone}')" class="btn btn-success">+/- Balance</button>
+                        <button onclick="deleteUser('${u.phone}')" class="btn btn-danger">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Load Requests
+            const reqList = document.getElementById('reqList');
+            const pendingReqs = reqs.filter(r => r.status === 'pending');
+            if(pendingReqs.length === 0) {
+                reqList.innerHTML = "<p style='text-align:center; color:gray;'>No pending requests found.</p>";
+            } else {
+                reqList.innerHTML = pendingReqs.map(r => `
+                    <div class="data-item" style="border-left-color: var(--warning);">
+                        <h4>${r.method} Request - ${r.amount} TK</h4>
+                        <p>User: ${r.phone}</p>
+                        <p>Number: ${r.target}</p>
+                        <div class="actions">
+                            <button onclick="manageReq('${r.id}', 'approve')" class="btn btn-success">APPROVE</button>
+                            <button onclick="manageReq('${r.id}', 'reject')" class="btn btn-danger">REJECT</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Load Notice
+            document.getElementById('global-notice').value = localStorage.getItem('system_notice') || "";
+        }
+
+        // Functions
+        function editBal(phone) {
+            const amount = prompt("নতুন ব্যালেন্স এন্টার করুন (উদা: 5000):");
+            if(amount === null) return;
+            let users = JSON.parse(localStorage.getItem('users') || "[]");
+            let uIdx = users.findIndex(u => u.phone === phone);
+            users[uIdx].balance = parseFloat(amount);
+            localStorage.setItem('users', JSON.stringify(users));
+            loadAllData();
+        }
+
+        function deleteUser(phone) {
+            if(confirm("Are you sure to delete this user?")) {
+                let users = JSON.parse(localStorage.getItem('users') || "[]");
+                users = users.filter(u => u.phone !== phone);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadAllData();
+            }
+        }
+
+        function manageReq(id, action) {
+            let reqs = JSON.parse(localStorage.getItem('withdraw_reqs') || "[]");
+            let rIdx = reqs.findIndex(r => r.id == id);
+            
+            if(action === 'reject') {
+                let users = JSON.parse(localStorage.getItem('users') || "[]");
+                let uIdx = users.findIndex(u => u.phone === reqs[rIdx].phone);
+                users[uIdx].balance += reqs[rIdx].amount;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            reqs.splice(rIdx, 1);
+            localStorage.setItem('withdraw_reqs', JSON.stringify(reqs));
+            loadAllData();
+            alert(action === 'approve' ? "Request Approved!" : "Request Rejected & Refunded!");
+        }
+
+        function saveNotice() {
+            const msg = document.getElementById('global-notice').value;
+            localStorage.setItem('system_notice', msg);
+            alert("Notice Updated Successfully!");
+        }
+
+        function searchUser() {
+            const val = document.getElementById('userSearch').value.toLowerCase();
+            const items = document.querySelectorAll('#userList .data-item');
+            items.forEach(item => {
+                const phone = item.querySelector('h4').innerText.toLowerCase();
+                item.style.display = phone.includes(val) ? "block" : "none";
+            });
+        }
+
+        function resetSystem() {
+            if(confirm("ALERT! This will wipe everything. Continue?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
